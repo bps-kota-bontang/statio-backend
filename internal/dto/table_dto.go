@@ -55,6 +55,8 @@ type UpdateTableRequest struct {
 	IndicatorID    *string  `json:"indicator_id,omitempty"`
 	OrganizationID *string  `json:"organization_id,omitempty"`
 	DimensionIDs   []string `json:"dimension_ids,omitempty"`
+	YearOffset     *int     `json:"year_offset,omitempty" validate:"omitempty,min=-32768,max=32767"`
+	IsDeprecated   *bool    `json:"is_deprecated,omitempty"`
 }
 
 type AddLabelsToTablesRequest struct {

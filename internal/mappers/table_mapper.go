@@ -273,6 +273,12 @@ func ApplyTableUpdateFromRequest(table *models.Table, input *dto.UpdateTableRequ
 	if input.OrganizationID != nil {
 		table.OrganizationID = input.OrganizationID
 	}
+	if input.YearOffset != nil {
+		table.YearOffset = *input.YearOffset
+	}
+	if input.IsDeprecated != nil {
+		table.IsDeprecated = *input.IsDeprecated
+	}
 }
 
 // ToTableLabelResponse mengubah models.Table menjadi dto.TableLabelResponse
