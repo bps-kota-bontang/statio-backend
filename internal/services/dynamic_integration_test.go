@@ -177,6 +177,38 @@ func TestDynamicVerification(t *testing.T) {
 	}
 }
 
+func TestDynamicVerificationNumberFormatting(t *testing.T) {
+	for _, tc := range []struct {
+		name, source, stored string
+		match                bool
+	}{
+		{"reported BPS value", "3799480", "3,799,480", true},
+		{"grouped decimal", "3799480.25", "3,799,480.250", true},
+		{"negative", "-3799480", "-3,799,480", true},
+		{"positive sign", "3799480", "+3,799,480", true},
+		{"zero", "0", "0.00", true},
+		{"exact large integer", "9007199254740993", "9,007,199,254,740,993", true},
+		{"different large integer", "9007199254740992", "9,007,199,254,740,993", false},
+		{"different value", "3799481", "3,799,480", false},
+		{"different decimal", "3799480.25", "3,799,480.26", false},
+		{"decimal comma is not grouping", "125", "12,5", false},
+		{"malformed grouping", "3799480", "37,99,480", false},
+		{"trailing comma", "3799480", "3,799,480,", false},
+		{"blank is not zero", "0", "", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rows := []dynamicRow{{Row: 2, Data: map[string]map[string]string{
+				"col1": {"id_data": "53984", "data_content": tc.source},
+			}}}
+			page := &dynamicPage{cells: [][]dynamicCell{{{id: "53984", value: tc.stored}}}}
+			err := verifyDynamicRows(rows, page)
+			if (err == nil) != tc.match {
+				t.Fatalf("source=%q stored=%q match=%t error=%v", tc.source, tc.stored, tc.match, err)
+			}
+		})
+	}
+}
+
 func dynamicWorkbook(t *testing.T) []byte {
 	t.Helper()
 	f := excelize.NewFile()

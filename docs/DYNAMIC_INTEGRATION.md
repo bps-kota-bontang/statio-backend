@@ -51,6 +51,9 @@ The BPS table ID is `id.split("--")[0]`; `subjectId` is not used by the new impo
    `csrf_cookie_name` cookie when available, otherwise HTML `data-csrf`.
 6. Read the Update page again and compare only submitted cells. A successful HTTP
    status or empty POST response alone does not count as success.
+   Verification accepts BPS comma-separated thousands with optional dot decimals
+   (for example `3,799,480` equals `3799480`) using exact numeric comparison.
+   Malformed grouping and decimal commas are not stripped or guessed.
 
 Files and tables are processed sequentially. There is no cross-table transaction
 or automatic retry. A POST/verification failure may mean changes were already

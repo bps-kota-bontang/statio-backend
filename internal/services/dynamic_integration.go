@@ -27,6 +27,7 @@ const dynamicCookieKey = "integration_dynamic_website_cookie"
 const dynamicMaxFile = 32 << 20
 
 var dynamicNumericID = regexp.MustCompile(`^[0-9]+$`)
+var dynamicGroupedNumber = regexp.MustCompile(`^[+-]?[0-9]{1,3}(,[0-9]{3})+(\.[0-9]+)?$`)
 
 type dynamicPage struct {
 	years map[string]string
@@ -510,7 +511,11 @@ func verifyDynamicRows(rows []dynamicRow, stored *dynamicPage) error {
 			}
 			want := cell["data_content"]
 			if actual.value != want {
-				a, aok := new(big.Rat).SetString(actual.value)
+				actualNumber := actual.value
+				if dynamicGroupedNumber.MatchString(actualNumber) {
+					actualNumber = strings.ReplaceAll(actualNumber, ",", "")
+				}
+				a, aok := new(big.Rat).SetString(actualNumber)
 				b, bok := new(big.Rat).SetString(want)
 				if !aok || !bok || a.Cmp(b) != 0 {
 					return fmt.Errorf("submitted but value mismatch at data row %d column %d; inspect BPS before retrying", r+1, col)
