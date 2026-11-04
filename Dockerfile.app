@@ -48,6 +48,7 @@ COPY --from=builder /app/statio-backend .
 
 # Copy Bun converter script and dependencies for XLS export
 COPY --chown=statio:statio scripts/xlsx-to-xls.js ./scripts/
+COPY --chown=statio:statio scripts/xls-to-dynamic-json.js ./scripts/
 COPY --chown=statio:statio scripts/package.json ./scripts/
 
 # Install dependencies with Bun

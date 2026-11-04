@@ -11,4 +11,5 @@ func RegisterIntegrationRoutes(router fiber.Router, handler *handlers.Integratio
 	integration := router.Group("/integrations")
 	integration.Post("/export", handler.ExportDataIntegration)
 	integration.Post("/import", handler.ImportDataIntegration)
+	integration.Post("/import-dynamic", handler.ImportDynamicIntegration)
 }

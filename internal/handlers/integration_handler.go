@@ -98,3 +98,25 @@ func (h *IntegrationHandler) ImportDataIntegration(c *fiber.Ctx) error {
 		"message": "Data integration imported successfully",
 	})
 }
+
+func (h *IntegrationHandler) ImportDynamicIntegration(c *fiber.Ctx) error {
+	roles := c.Locals("roles").([]string)
+	if !utils.IsAdmin(roles) {
+		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{
+			"data": nil, "message": "You are not authorized to import data integration",
+		})
+	}
+	file, err := c.FormFile("file")
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"data": nil, "message": "ZIP file is required",
+		})
+	}
+	data, err := h.service.ImportDynamicIntegration(c.UserContext(), file)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"data": nil, "message": err.Error(),
+		})
+	}
+	return c.JSON(fiber.Map{"data": data, "message": "Dynamic integration processing complete; inspect per-table results"})
+}
