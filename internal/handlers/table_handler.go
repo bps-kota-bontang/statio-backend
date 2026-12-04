@@ -69,6 +69,7 @@ func (h *TableHandler) GetAllTables(c *fiber.Ctx) error {
 	if utils.IsOperator(roles) {
 		if organizationID != nil {
 			filters["organization_id"] = []string{*organizationID}
+			filters["is_deprecated"] = []string{"false"}
 			filters["is_aggregated"] = []string{"false"}
 			filters["is_show"] = []string{"true"}
 		} else {
@@ -77,9 +78,6 @@ func (h *TableHandler) GetAllTables(c *fiber.Ctx) error {
 				"message": "Missing organization context for operator access",
 			})
 		}
-	}
-	if !utils.IsAdmin(roles) {
-		filters["is_deprecated"] = []string{"false"}
 	}
 
 	tables, total, err := h.service.GetAllPaginated(search, page, perPage, sortBy, sortOrder, filters)
