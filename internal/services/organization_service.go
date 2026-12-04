@@ -27,7 +27,10 @@ func (s *OrganizationService) GetAll() ([]*dto.OrganizationResponse, error) {
 
 	responses := make([]*dto.OrganizationResponse, 0, len(organizations))
 	for _, org := range organizations {
-		responses = append(responses, mappers.ToOrganizationResponse(org))
+		response := mappers.ToOrganizationResponse(org)
+		tableCount := org.TableCount
+		response.TableCount = &tableCount
+		responses = append(responses, response)
 	}
 
 	return responses, nil

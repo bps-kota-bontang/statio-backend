@@ -39,6 +39,7 @@ func (o *OrganizationRepositoryImpl) Update(org *models.Organization) error {
 func (o *OrganizationRepositoryImpl) FindAll() ([]*models.Organization, error) {
 	var organizations []*models.Organization
 	if err := o.db.
+		Select("organizations.*, (SELECT COUNT(*) FROM tables WHERE tables.organization_id = organizations.id AND tables.deleted_at IS NULL) AS table_count").
 		Order("name ASC").
 		Find(&organizations).Error; err != nil {
 		return nil, err

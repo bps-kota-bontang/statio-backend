@@ -1,8 +1,9 @@
 package dto
 
 type OrganizationResponse struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+	ID         string `json:"id"`
+	Name       string `json:"name"`
+	TableCount *int64 `json:"table_count,omitempty"`
 }
 
 type AssignTablesRequest struct {
