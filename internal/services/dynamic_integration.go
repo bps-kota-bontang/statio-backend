@@ -342,6 +342,8 @@ func (c *dynamicClient) updatePage(ctx context.Context, tableID, year string) (*
 		return nil, "", err
 	}
 	prefix := "/tabel-dinamis/update/" + tableID
+	paths := make([]string, 0)
+	seen := map[string]bool{}
 	for _, link := range index.links {
 		u, err := url.Parse(link)
 		if err != nil || (u.Host != "" && u.Host != c.base.Host) {
@@ -350,14 +352,31 @@ func (c *dynamicClient) updatePage(ctx context.Context, tableID, year string) (*
 		if u.Path != prefix && !strings.HasPrefix(u.Path, prefix+"/") {
 			continue
 		}
-		page, err := c.page(ctx, u.Path)
-		if err != nil {
-			return nil, "", err
+		if !seen[u.Path] {
+			paths = append(paths, u.Path)
+			seen[u.Path] = true
 		}
+	}
+	if !seen[prefix] {
+		paths = append(paths, prefix)
+	}
+
+	var pageErr error
+	pageRead := false
+	for _, path := range paths {
+		page, err := c.page(ctx, path)
+		if err != nil {
+			pageErr = err
+			continue
+		}
+		pageRead = true
 		if id := page.years[year]; dynamicNumericID.MatchString(id) {
 			target, err := c.page(ctx, prefix+"/"+id)
 			return target, id, err
 		}
+	}
+	if !pageRead && pageErr != nil {
+		return nil, "", fmt.Errorf("failed to inspect BPS update page for table %s: %w", tableID, pageErr)
 	}
 	return nil, "", fmt.Errorf("year %s not found in BPS update links/year metadata for table %s", year, tableID)
 }

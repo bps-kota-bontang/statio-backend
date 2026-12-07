@@ -162,6 +162,34 @@ func TestParseDynamicHTML(t *testing.T) {
 	}
 }
 
+func TestUpdatePageFallsBackToDirectTableURL(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/tabel-dinamis":
+			io.WriteString(w, `<html><body>No table links</body></html>`)
+		case "/tabel-dinamis/update/704":
+			io.WriteString(w, `<select id="selector_tahun_data"><option value="126">2026</option></select>`)
+		case "/tabel-dinamis/update/704/126":
+			io.WriteString(w, `<div id="app-config" data-csrf="token"></div><table><tbody id="editableTable"><tr><td id="53952">1</td></tr></tbody></table>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	client, err := newDynamicClient(server.URL, "ci_session=test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, yearID, err := client.updatePage(context.Background(), "704", "2026")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if yearID != "126" || len(page.cells) != 1 || page.cells[0][0].id != "53952" {
+		t.Fatalf("unexpected update page: yearID=%s page=%+v", yearID, page)
+	}
+}
+
 func TestDynamicVerification(t *testing.T) {
 	rows := []dynamicRow{{Row: 2, Data: map[string]map[string]string{
 		"col1": {"id_data": "1", "data_content": "0"},

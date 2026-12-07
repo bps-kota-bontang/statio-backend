@@ -36,11 +36,12 @@ The BPS table ID is `id.split("--")[0]`; `subjectId` is not used by the new impo
 2. Read `/tabel-dinamis/create/{tableID}`. Parse year choices, cell identities, and
    CSRF metadata from HTML. A year is mapped by its displayed label, never guessed.
 3. If the year is available, submit Create. Otherwise read `/tabel-dinamis` and
-   follow a matching Update link for the table. Read `data-tahun-items` from that
-   page, then open `/tabel-dinamis/update/{tableID}/{yearID}`.
-   If the site does not expose such links (for example a paginated or AJAX-only
-   listing), the table fails with an explicit discovery error. No undocumented
-   year endpoint or arithmetic year-ID mapping is assumed.
+   follow a matching Update link for the table. If the listing omits that link,
+   inspect `/tabel-dinamis/update/{tableID}` directly. Read the year options from
+   the page, then open `/tabel-dinamis/update/{tableID}/{yearID}`.
+   If the year is not exposed by either page, the table fails with an explicit
+   discovery error. No undocumented year endpoint or arithmetic year-ID mapping
+   is assumed.
 4. Map by original data-row/data-column position, not labels. Send the intersection
    of file and BPS dimensions. Report positions outside BPS bounds. Skip blank
    cells without compacting coordinates; numeric zero is sent. All-blank rows are
